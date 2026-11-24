@@ -52,6 +52,10 @@ The [November 23 comparison](docs/efhk-resolution.md#november-23-replay)
 records the first match against a closed market. Reconstructing the exact
 settlement-time snapshot and using the fallback source are later steps.
 
+## First ML experiment
+
+[EFHK nowcast results and training commands](docs/efhk-nowcast.md)
+
 ## Data sources
 
 | Source | Research use |
