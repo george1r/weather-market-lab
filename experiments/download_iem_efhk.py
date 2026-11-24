@@ -13,21 +13,37 @@ IEM_URL = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py"
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output_dir", type=Path)
-    folder = parser.parse_args().output_dir
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--full-season",
+        action="store_true",
+        help="Download November–December 2020–2025",
+    )
+    mode.add_argument(
+        "--test-november", action="store_true", help="Download November 1–23, 2026"
+    )
+    args = parser.parse_args()
+    folder = args.output_dir
     folder.mkdir(parents=True, exist_ok=True)
-    for year in range(2020, 2027):
-        output = folder / f"iem-{year}.csv"
+    if args.full_season:
+        windows = [(y, 1, y + 1, 1, 1, "-nov-dec") for y in range(2020, 2026)]
+    elif args.test_november:
+        windows = [(2026, 1, 2026, 11, 24, "-test")]
+    else:
+        windows = [(y, 7, y, 12, 9, "") for y in range(2020, 2026)]
+        windows.append((2026, 7, 2026, 11, 23, ""))
+    for year, start_day, end_year, end_month, end_day, suffix in windows:
+        output = folder / f"iem-{year}{suffix}.csv"
         if output.exists():
             continue
-        end_month, end_day = (11, 23) if year == 2026 else (12, 9)
         params = {
             "station": "EFHK",
             "network": "FI__ASOS",
             "data": "metar",
             "year1": year,
             "month1": 11,
-            "day1": 7,
-            "year2": year,
+            "day1": start_day,
+            "year2": end_year,
             "month2": end_month,
             "day2": end_day,
             "tz": "Europe/Helsinki",
@@ -53,7 +69,7 @@ def main() -> None:
         ):
             raise ValueError(f"IEM returned no usable EFHK rows for {year}")
         output.write_bytes(raw)
-        if year < 2026:
+        if year != windows[-1][0]:
             time.sleep(3)
 
 
