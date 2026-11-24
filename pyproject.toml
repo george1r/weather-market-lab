@@ -10,6 +10,9 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["tzdata>=2024.1"]
 
+[project.scripts]
+weather-market-resolve = "weather_market_lab.cli:main"
+
 [project.optional-dependencies]
 dev = ["mypy>=1.13", "pytest>=8", "ruff>=0.9"]
 

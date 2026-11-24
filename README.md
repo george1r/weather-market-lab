@@ -11,6 +11,33 @@ open empirical question.
 
 [Research roadmap](ROADMAP.md) · [EFHK resolution rules](docs/efhk-resolution.md)
 
+## Run the EFHK resolution engine
+
+With Python 3.11 or later:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[dev]'
+python -m pytest
+ruff check .
+mypy
+```
+
+Save the official AWC raw response as `efhk.txt` and pass the query's UTC end
+time and lookback. The command accepts a local file and needs no credentials.
+
+```bash
+weather-market-resolve efhk.txt --date 2026-11-24 \
+  --window-end 2026-11-25T01:00:00Z --window-hours 30
+```
+
+The JSON contains the highest eligible reading in tenths of a degree, the
+rounded Celsius value, counts, and the report that supplied the maximum.
+It describes the supplied snapshot. A missing maximum remains unknown.
+Reconstruction of the settlement-time snapshot, the fallback source and
+comparison with final outcomes are tracked in the [roadmap](ROADMAP.md).
+
 ## Data sources
 
 | Source | Research use |

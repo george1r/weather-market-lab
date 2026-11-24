@@ -45,6 +45,17 @@ additional historical contract before constructing its target.
   eligible correction can settle the market. If none appears, use the
   market's published clarification.
 
+## Current engine scope
+
+The initial engine accepts a single raw AWC response and its UTC query bounds.
+It deduplicates identical lines and raises an error if distinct versions
+for one EFHK observation time coexist in the input. File order and the
+presence of `COR` do not identify which version was shown at settlement.
+The engine returns the unrounded and rounded maxima with their source report.
+If the snapshot contains no qualifying temperature, it returns an empty result.
+Snapshot capture, the ordinary cutoff, fallback selection and clarifications
+belong to the next settlement validation step.
+
 ## Evidence to retain
 
 Store the raw response, its query bounds, retrieval time in UTC, and the
