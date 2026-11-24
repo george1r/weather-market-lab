@@ -24,19 +24,33 @@ ruff check .
 mypy
 ```
 
-Save the official AWC raw response as `efhk.txt` and pass the query's UTC end
-time and lookback. The command accepts a local file and needs no credentials.
+Download and archive an AWC response by passing the UTC query end and lookback
+from the market's rules. The example uses the November 23, 2026 market and can
+be downloaded while the query remains within AWC's archive coverage.
 
 ```bash
-weather-market-resolve efhk.txt --date 2026-11-24 \
-  --window-end 2026-11-25T01:00:00Z --window-hours 30
+weather-market-fetch --date 2026-11-23 \
+  --window-end 2026-11-24T01:00:00Z --window-hours 30
+```
+
+By default each download gets its own directory under `data/awc/efhk/`.
+It contains the original `metar.txt` and a `metadata.json` with the request
+URL, UTC bounds, retrieval time, HTTP status and SHA-256 digest.
+Set `--output-dir` to choose another archive location.
+
+To reproduce the November 23 calculation without a network request:
+
+```bash
+weather-market-resolve tests/fixtures/efhk-2026-11-23/metar.txt \
+  --date 2026-11-23 --window-end 2026-11-24T01:00:00Z --window-hours 30
 ```
 
 The JSON contains the highest eligible reading in tenths of a degree, the
 rounded Celsius value, counts, and the report that supplied the maximum.
 It describes the supplied snapshot. A missing maximum remains unknown.
-Reconstruction of the settlement-time snapshot, the fallback source and
-comparison with final outcomes are tracked in the [roadmap](ROADMAP.md).
+The [November 23 comparison](docs/efhk-resolution.md#november-23-replay)
+records the first match against a closed market. Reconstructing the exact
+settlement-time snapshot and using the fallback source are later steps.
 
 ## Data sources
 

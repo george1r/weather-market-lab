@@ -53,8 +53,33 @@ for one EFHK observation time coexist in the input. File order and the
 presence of `COR` do not identify which version was shown at settlement.
 The engine returns the unrounded and rounded maxima with their source report.
 If the snapshot contains no qualifying temperature, it returns an empty result.
-Snapshot capture, the ordinary cutoff, fallback selection and clarifications
-belong to the next settlement validation step.
+The downloader archives each response with its query and retrieval time.
+Applying the ordinary cutoff, fallback selection and clarifications belongs
+to the next settlement validation step.
+
+## November 23 replay
+
+On November 24, 2026, we downloaded the exact AWC query named in the November 23
+market rules. We checked the station, eligibility, rounding, time zone and
+correction rules in the event descriptions from Polymarket's Gamma API. The
+resolved winning contract was `1°C`.
+
+| Evidence | Replay result |
+| --- | --- |
+| Query end and lookback | 2026-11-24 01:00 UTC, 30 hours |
+| Reports with temperature on November 23 in Helsinki | 48 of 48 routine reports |
+| First observation that reached the maximum | 2026-11-23 09:20 UTC, body group `01/M01` |
+| Rounded maximum and resolved outcome | 1°C, matches the winning contract |
+
+The [raw response](../tests/fixtures/efhk-2026-11-23/metar.txt) and
+[retrieval metadata](../tests/fixtures/efhk-2026-11-23/metadata.json) are
+versioned with an offline test. The response was retrieved retrospectively.
+The comparison establishes outcome agreement for this sample. The version
+of the response shown at settlement remains unverified.
+
+- [Closed Polymarket event](https://polymarket.com/event/highest-temperature-in-helsinki-on-november-23-2026)
+- [Polymarket Gamma event record](https://gamma-api.polymarket.com/events/slug/highest-temperature-in-helsinki-on-november-23-2026)
+- [AWC query specified by the November 23 event](https://aviationweather.gov/api/data/metar?ids=EFHK&format=raw&date=2026-11-24T01:00:00Z&hours=30)
 
 ## Evidence to retain
 
