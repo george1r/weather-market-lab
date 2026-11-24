@@ -56,6 +56,8 @@ settlement-time snapshot and using the fallback source are later steps.
 
 [EFHK nowcast results and training commands](docs/efhk-nowcast.md) · [MEPS ensemble and expanded training data](docs/efhk-ensemble-and-training.md)
 
+[EFHK ensemble calibration and FMI ablation](docs/efhk-meps-fmi.md)
+
 ## Data sources
 
 | Source | Research use |

@@ -16,7 +16,7 @@ weather-market-resolve = "weather_market_lab.cli:main"
 
 [project.optional-dependencies]
 dev = ["mypy>=1.13", "pytest>=8", "ruff>=0.9"]
-ml = ["numpy>=1.26", "scikit-learn>=1.4"]
+ml = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.4"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

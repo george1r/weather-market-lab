@@ -24,9 +24,27 @@ def read_url(url: str) -> bytes:
         return response.read()
 
 
-def download_day(day: date, archive: Path) -> None:
+def forecast_members(catalog_file: Path, day: date, *, historical_training: bool):
     init = datetime.combine(day - timedelta(days=1), clock(12), tzinfo=UTC)
     first_cutoff = datetime.combine(day, clock(6), tzinfo=HELSINKI)
+    members = [
+        item
+        for item in ElementTree.parse(catalog_file).findall(".//t:dataset", _CATALOG_NS)
+        if _MEMBER.fullmatch(item.attrib.get("name", ""))
+    ]
+    if len(members) != 5:
+        raise ValueError(f"{day}: expected five members in the 12 UTC cycle")
+    for member in members:
+        modified = datetime.fromisoformat(member.findtext("t:date", "", _CATALOG_NS))
+        if not historical_training and not init <= modified <= first_cutoff:
+            raise ValueError(f"{day}: catalogue time is outside the forecast window")
+    return members
+
+
+def download_day(
+    day: date, archive: Path, *, historical_training: bool = False
+) -> None:
+    init = datetime.combine(day - timedelta(days=1), clock(12), tzinfo=UTC)
     directory = init.strftime("%Y/%m/%d/%H")
     folder = archive / day.isoformat()
     folder.mkdir(parents=True, exist_ok=True)
@@ -35,13 +53,9 @@ def download_day(day: date, archive: Path) -> None:
         catalog_file.write_bytes(
             read_url(f"{THREDDS}/catalog/{ARCHIVE}/{directory}/catalog.xml")
         )
-    members = [
-        item
-        for item in ElementTree.parse(catalog_file).findall(".//t:dataset", _CATALOG_NS)
-        if _MEMBER.fullmatch(item.attrib.get("name", ""))
-    ]
-    if len(members) != 5:
-        raise ValueError(f"{day}: expected five members in the 12 UTC cycle")
+    members = forecast_members(
+        catalog_file, day, historical_training=historical_training
+    )
     valid_start = datetime.combine(day, clock(0), tzinfo=HELSINKI).astimezone(UTC)
     first = int((valid_start - init).total_seconds() // 3600)
     # Autumn 2026 experiment covers 24-hour local days.
@@ -57,11 +71,6 @@ def download_day(day: date, archive: Path) -> None:
         safe="",
     )
     for member in members:
-        modified = datetime.fromisoformat(member.findtext("t:date", "", _CATALOG_NS))
-        if not init <= modified <= first_cutoff:
-            raise ValueError(
-                f"{day}: catalogue timestamp is outside the forecast window"
-            )
         path = folder / (member.attrib["name"] + ".txt")
         if not path.exists():
             product = f"{THREDDS}/dodsC/{member.attrib['urlPath']}.ascii?{constraint}"
@@ -79,9 +88,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("dates", nargs="+", type=date.fromisoformat)
+    parser.add_argument(
+        "--historical-training",
+        action="store_true",
+        help="Permit later archive modification times for training inputs only.",
+    )
     args = parser.parse_args()
     for day in args.dates:
-        download_day(day, args.archive)
+        download_day(day, args.archive, historical_training=args.historical_training)
         print(f"{day} · five members available", flush=True)
 
 
